@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stem Gitar</title>
+<style>
+:root{--bg:#e8ece9;--surf:#f6f8f6;--ink:#16302a;--mute:#5b6f68;--line:#c5d0cb;--brass:#a8782c;--ok:#1f8f5f;--flat:#3a6fb0;--sharp:#c2503a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a17;--surf:#18261f;--ink:#e6efe9;--mute:#8fa59c;--line:#2c4038;--brass:#d6a24f;--ok:#4cc48a;--flat:#6fa2e0;--sharp:#e8775f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a17;--surf:#18261f;--ink:#e6efe9;--mute:#8fa59c;--line:#2c4038;--brass:#d6a24f;--ok:#4cc48a;--flat:#6fa2e0;--sharp:#e8775f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:460px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:1.4rem;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+p.sub{margin:0 0 16px;color:var(--mute);font-size:.95rem}
+.row{display:flex;gap:8px;margin-bottom:14px}
+select,button{font:inherit;color:inherit}
+select{flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surf)}
+.go{padding:10px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.go.on{background:var(--sharp);color:#fff}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px 12px 14px;text-align:center}
+.note{font-size:4.5rem;font-weight:800;line-height:1;letter-spacing:-.03em;transition:color .2s}
+.note small{font-size:1.6rem;font-weight:600;color:var(--mute);margin-left:2px}
+.hz{color:var(--mute);font-size:.95rem;margin-top:4px;min-height:1.3em}
+.verdict{font-weight:700;margin-top:6px;min-height:1.4em}
+svg.gauge{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+#needle{transform-origin:170px 160px;color:var(--mute);transition:opacity .3s,color .2s;will-change:transform}
+.pills{display:flex;justify-content:center;gap:6px;margin:6px 0 12px}
+.pills span{padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);font-size:.85rem;font-weight:600;transition:background .2s,color .2s,border-color .2s}
+[data-s="low"] #needle{color:var(--flat)}[data-s="ok"] #needle{color:var(--ok)}[data-s="high"] #needle{color:var(--sharp)}
+[data-s="low"] #pl{background:var(--flat);border-color:var(--flat);color:#fff}
+[data-s="ok"] #pp{background:var(--ok);border-color:var(--ok);color:#fff}
+[data-s="high"] #ph{background:var(--sharp);border-color:var(--sharp);color:#fff}
+.head{position:relative;margin:18px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 56px;padding:18px 10px;
+background:var(--surf);border:1px solid var(--line);border-radius:60px 60px 18px 18px}
+.head::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:6px;transform:translateX(-50%);
+background:repeating-linear-gradient(var(--line) 0 3px,transparent 3px 7px);border-radius:3px}
+.col{display:flex;flex-direction:column;gap:10px}
+.peg{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;transition:border-color .2s,box-shadow .2s}
+.col.r .peg{flex-direction:row-reverse;text-align:right}
+.peg b{font-size:1.5rem;min-width:1.6em;text-align:center}
+.peg span{font-size:.78rem;color:var(--mute);flex:1}
+.peg[aria-pressed="true"]{border-color:var(--brass);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 30%,transparent)}
+.peg.cur{border-color:var(--mute)}
+.peg.done{border-color:var(--ok)}
+.hint{color:var(--mute);font-size:.85rem;margin:12px 4px 0;text-align:center}
+#trace{display:block;width:100%;height:130px;margin:14px 0 0;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.cap{color:var(--mute);font-size:.8rem;margin:6px 0 0}
+section.lib{margin-top:30px}
+h2{font-size:1.15rem;margin:0 0 4px;font-weight:700}
+.roots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.roots button{min-width:44px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--surf);font-weight:700;cursor:pointer}
+.roots button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ctype{width:100%}
+.cards{display:flex;gap:10px;overflow-x:auto;padding:12px 0 6px;scroll-snap-type:x proximity}
+.cc{flex:0 0 auto;scroll-snap-align:start;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px 8px 6px;color:var(--ink);cursor:pointer;text-align:center}
+.cc small{display:block;color:var(--mute);font-size:.78rem}
+.err{color:var(--sharp);font-size:.9rem;margin:8px 0 0;min-height:1.2em;text-align:center}
+@media (prefers-reduced-motion:reduce){.note,#needle,.pills span{transition:none}}
+</style>
+</head>
+<body data-s="idle">
+<main>
+<h1>Stem Gitar</h1>
+<p class="sub">Gitar 6 senar. Petik satu senar, lihat jarumnya.</p>
+
+<div class="row">
+<select id="tuning" aria-label="Pilih stem">
+<option value="std">Standar (E A D G B E)</option>
+<option value="dropd">Drop D (D A D G B E)</option>
+<option value="half">Turun setengah nada (Eb Ab Db Gb Bb Eb)</option>
+<option value="full">Turun satu nada (D G C F A D)</option>
+<option value="dropc">Drop C (C G C F A D)</option>
+<option value="dadgad">DADGAD</option>
+<option value="dbldrop">Double Drop D (D A D G B D)</option>
+<option value="openg">Open G (D G D G B D)</option>
+<option value="opend">Open D (D A D F♯ A D)</option>
+<option value="opene">Open E (E B E G♯ B E)</option>
+<option value="opena">Open A (E A E A C♯ E)</option>
+<option value="openc">Open C (C G C G C E)</option>
+</select>
+<button class="go" id="mic">Mulai</button>
+</div>
+
+<div class="panel" aria-live="polite">
+<svg class="gauge" viewBox="0 0 340 180" role="img" aria-label="Penunjuk selisih nada">
+<path d="M30 160 A140 140 0 0 1 310 160" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
+<path d="M148 24 A140 140 0 0 1 192 24" fill="none" stroke="var(--ok)" stroke-width="14"/>
+<g id="ticks" stroke="var(--mute)" stroke-width="2"></g>
+<text x="24" y="178" fill="var(--flat)" font-size="13" font-weight="700">♭ rendah</text>
+<text x="316" y="178" fill="var(--sharp)" font-size="13" font-weight="700" text-anchor="end">tinggi ♯</text>
+<g id="needle" style="opacity:.35"><line x1="170" y1="160" x2="170" y2="34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="170" cy="160" r="9" fill="currentColor"/></g>
+</svg>
+<div class="pills" aria-hidden="true"><span id="pl">▼ Rendah</span><span id="pp">Pas</span><span id="ph">▲ Tinggi</span></div>
+<div class="note" id="note">–</div>
+<div class="hz" id="hz">&nbsp;</div>
+<div class="verdict" id="verdict">Tekan “Mulai” untuk mengaktifkan mikrofon</div>
+<canvas id="trace" role="img" aria-label="Grafik naik turun nada selama 8 detik terakhir"></canvas>
+<p class="cap">Grafik 8 detik terakhir. Garis di pita hijau berarti nada sudah pas.</p>
+</div>
+<p class="err" id="err"></p>
+
+<div class="head" id="head"></div>
+<p class="hint">Ketuk senar untuk mendengar nada acuan dan mengunci target. Ketuk lagi untuk kembali otomatis.</p>
+
+<section class="lib" aria-labelledby="chh">
+<h2 id="chh">Pustaka chord</h2>
+<p class="sub" id="chinfo"></p>
+<div class="roots" id="roots"></div>
+<select id="ctype" aria-label="Jenis chord"></select>
+<div class="cards" id="cards"></div>
+</section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
